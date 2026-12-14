@@ -9,6 +9,8 @@
 html,body{margin:0;height:100%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:"Palatino Linotype",Palatino,Georgia,serif}
 #w{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;overflow:hidden}
 canvas{width:100%;height:100%;display:block}
+#code{position:absolute;left:2.2%;top:3.5%;width:40%;margin:0;padding:.6em .9em;font:clamp(9px,1.3vw,15px)/1.55 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;color:#d9c7b0;background:rgba(10,5,8,.42);border-left:2px solid var(--rose);white-space:pre-wrap;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1s ease;text-shadow:0 1px 0 #000}
+#code .k{color:#e0708c}#code .s{color:#f0cf99}#code .c{color:#7d6a6f;font-style:italic}#code .n{color:#9ec5a0}#code i{display:inline-block;width:.55em;height:1.05em;background:var(--gold);vertical-align:-.15em;margin-left:1px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
 #cap{position:absolute;left:6%;right:6%;bottom:4.5%;text-align:center;color:var(--gold);font-size:clamp(14px,2.6vw,28px);font-style:italic;line-height:1.35;letter-spacing:.03em;text-shadow:0 0 12px #000,0 2px 0 #000;transition:opacity 1.2s ease;opacity:0}
 #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);color:var(--gold);text-align:center;padding:0 6%}
 #start h1{margin:0;font-weight:400;font-size:clamp(28px,6vw,60px);letter-spacing:.12em}
@@ -21,6 +23,7 @@ canvas{width:100%;height:100%;display:block}
 <div id="w">
   <canvas id="c" width="1280" height="720"></canvas>
   <div id="cap"></div>
+  <pre id="code"></pre>
   <div id="start">
     <h1>Love Psychosis</h1>
     <p>uma história de amor, escrita pra você</p>
@@ -208,10 +211,45 @@ const YT_ID='S7g2T_xw1Sw',YT_START=40;let YP=null,YREADY=false,WANT=false;
 function ytPlay(){if(!YREADY)return;try{YP.seekTo(YT_START,true);YP.unMute();YP.setVolume(100);YP.playVideo()}catch(e){console.error(e)}}
 function onYouTubeIframeAPIReady(){YP=new YT.Player('yt',{width:200,height:200,videoId:YT_ID,playerVars:{start:YT_START,playsinline:1,controls:0,rel:0,disablekb:1},
   events:{onReady:()=>{YREADY=true;if(WANT)ytPlay()},onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)ytPlay()}}})}
+/* ===== Código que vai sendo escrito durante a animação [segundo, linha] ===== */
+const CODE=[
+[.5,'// love_psychosis.js'],
+[3,"const mundo = { barulho: 'alto', cor: 'cinza' };"],
+[7.5,'let silencio = true; // achei que era assim mesmo'],
+[13.5,"const avylla = new Pessoa({ olhar: 'desarma' });"],
+[19,'mundo.temperatura += Infinity;'],
+[26,'gabriel.andarAte(avylla); // sem saber o que dizer'],
+[33,'while (avylla.existe) { gabriel.ficar(); }'],
+[41,'memorias.guardar(cadaMomento, { preciosa: true });'],
+[48,'if (avylla.olhar()) gabriel.defesas = [];'],
+[56,'const intensidade = 100; // sinto tudo forte'],
+[63,'assert(sentimento.verdadeiro === true);'],
+[70.5,'await gabriel.abracar(avylla);'],
+[78,'mundo.barulho = 0; // o resto some'],
+[85,'intensidade = carinho;'],
+[93.5,"caminhos.forEach(c => c.tipo = 'casa');"],
+[102,'try { diaDificil(); } catch { caminhar(com(avylla)); }'],
+[111,'for (;;) escolher(avylla); // de novo, e de novo'],
+[119.5,'gabriel.ajoelhar();'],
+[123,"console.log('meu coração já sabe');"],
+[130,"return 'Eu te amo';"],
+[134,'const resposta = await avylla.responder();'],
+[141,'// obrigado por existir'],
+[147,'gabriel.levantar(); abraco.iniciar();'],
+[157,'descansar({ com: avylla });'],
+[166,'while (true) { amor++; }'],
+[173,'// fim? nunca.']
+];
+const codeEl=document.getElementById('code');let lastCode='';
+function hl(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(\/\/.*$)|('[^']*'?)|\b(const|let|if|while|for|try|catch|await|return|new|assert|true|false)\b|\b(\d+|Infinity)\b/g,(m,c,s2,k,n)=>c?'<span class="c">'+c+'</span>':s2?'<span class="s">'+s2+'</span>':k?'<span class="k">'+k+'</span>':'<span class="n">'+n+'</span>')}
+function setCode(t){let out=[];for(const [a,l] of CODE){if(t<a)break;out.push(l.slice(0,Math.floor((t-a)*26)))}
+  const full=out.length?out.slice(-8):[];const h=full.map(hl).join('\n')+'<i></i>';
+  if(h!==lastCode){lastCode=h;codeEl.innerHTML=h}
+  codeEl.style.opacity=(t>1&&t<T-3)?.88:0}
 let t0,last=0;
 function loop(now){const t=((now-t0)/1000)%T,dt=clamp(t-last,0,.1);if(t<last-5)ytPlay();last=t;
   try{frame(t,dt)}catch(e){console.error(e)}
-  setCap(t);requestAnimationFrame(loop)}
+  setCap(t);setCode(t);requestAnimationFrame(loop)}
 document.getElementById('go').onclick=()=>{
   document.getElementById('start').style.display='none';
   WANT=true;ytPlay();
